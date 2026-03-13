@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Reading Tracker - Africa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<script data-goatcounter="https://moisechirusha.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<body>
+    <div class="container">
+        <header>
+            <h1>Book Reading Tracker</h1>
+            <p>Build a reading habit and track your literary journey</p>
+        </header>
+
+        <div class="stats-section">
+            <h2>Your Reading Stats</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalBooks">0</div>
+                    <div class="stat-label">Total Books</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="booksRead">0</div>
+                    <div class="stat-label">Books Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="currentlyReading">0</div>
+                    <div class="stat-label">Currently Reading</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pagesRead">0</div>
+                    <div class="stat-label">Pages Read</div>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <h3 style="color: #2d3748; margin-bottom: 10px;">Annual Reading Goal</h3>
+                <p style="color: #6b7280; margin-bottom: 10px;" id="goalText">Set a reading goal to track your progress</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="goalProgress" style="width: 0%">0%</div>
+                </div>
+                <button class="btn-primary" onclick="openGoalModal()" style="margin-top: 15px;">Set Reading Goal</button>
+            </div>
+        </div>
+
+        <div class="goal-section">
+            <h2>Add New Book</h2>
+            <button class="btn-primary" onclick="openAddModal()">Add Book</button>
+        </div>
+
+        <div class="books-section">
+            <h2>My Library</h2>
+            
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterBooks('all')">All Books</button>
+                <button class="filter-btn" onclick="filterBooks('reading')">Currently Reading</button>
+                <button class="filter-btn" onclick="filterBooks('completed')">Completed</button>
+                <button class="filter-btn" onclick="filterBooks('wishlist')">Wishlist</button>
+            </div>
+
+            <div id="booksContainer"></div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div id="addBookModal" class="modal">
+        <div class="modal-content">
+            <h2>Add New Book</h2>
+            <form id="bookForm" onsubmit="addBook(event)">
+                <div class="form-group">
+                    <label for="bookTitle">Book Title *</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">Author *</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookPages">Total Pages</label>
+                    <input type="number" id="bookPages" min="1" value="300">
+                </div>
+                <div class="form-group">
+                    <label for="bookGenre">Genre</label>
+                    <select id="bookGenre">
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Biography">Biography</option>
+                        <option value="History">History</option>
+                        <option value="Science">Science</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Business">Business</option>
+                        <option value="Poetry">Poetry</option>
+                        <option value="African Literature">African Literature</option>
+                        <option value="Children">Children's Books</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bookStatus">Status</label>
+                    <select id="bookStatus">
+                        <option value="wishlist">Want to Read</option>
+                        <option value="reading">Currently Reading</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="currentPage">Current Page</label>
+                    <input type="number" id="currentPage" min="0" value="0">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Add Book</button>
+                    <button type="button" class="btn-secondary" onclick="closeAddModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Progress Modal -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content">
+            <h2>Update Reading Progress</h2>
+            <form id="progressForm" onsubmit="updateProgress(event)">
+                <div class="form-group">
+                    <label for="progressPage">Current Page</label>
+                    <input type="number" id="progressPage" min="0" required>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Update</button>
+                    <button type="button" class="btn-secondary" onclick="closeProgressModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Set Goal Modal -->
+    <div id="goalModal" class="modal">
+        <div class="modal-content">
+            <h2>Set Annual Reading Goal</h2>
+            <form id="goalForm" onsubmit="setGoal(event)">
+                <div class="form-group">
+                    <label for="yearlyGoal">Books to Read This Year</label>
+                    <input type="number" id="yearlyGoal" min="1" max="365" value="12" required>
+                </div>
+                <div class="alert alert-info">
+                    <strong>Tip:</strong> Start with a realistic goal. Reading 1 book per month (12/year) is a great start!
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn-primary" style="flex: 1;">Set Goal</button>
+                    <button type="button" class="btn-secondary" onclick="closeGoalModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
